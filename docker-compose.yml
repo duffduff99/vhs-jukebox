@@ -1,0 +1,21 @@
+services:
+  vhs-jukebox:
+    # Built by GitHub Actions on every push to main. To build on the VM instead,
+    # comment out "image" and uncomment "build".
+    image: ghcr.io/OWNER/REPO:latest
+    # build: .
+    container_name: vhs-jukebox
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-UTC}
+      # Number of reverse proxies in front of the app (for HTTPS detection / client IPs).
+      - TRUST_PROXY=${TRUST_PROXY:-1}
+    volumes:
+      # Your SMB share, as mounted on the Docker host. Read-only: the app never writes to it.
+      - ${MEDIA_PATH:?Set MEDIA_PATH in .env to the folder where the SMB share is mounted}:/media:ro
+      # Database (users, settings, favorites) and the MKV conversion cache.
+      - ${DATA_PATH:-./data}:/data

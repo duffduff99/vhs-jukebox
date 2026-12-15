@@ -17,6 +17,7 @@ export const status = {
   lastScanAt: null,
   lastScanMs: null,
   lastError: null,
+  lastWarning: null,
   songCount: 0,
   probing: { done: 0, total: 0, running: false },
 };
@@ -177,6 +178,9 @@ async function doScan(reason) {
       db.prepare("INSERT INTO meta (key, value) VALUES ('scanned_root', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(root);
     });
 
+    status.lastWarning = files.length === 0
+      ? `No videos found in ${root}. If this is a network share, check that it is mounted on the host.`
+      : null;
     status.songCount = files.length;
     status.lastScanAt = new Date().toISOString();
     status.lastScanMs = Date.now() - t0;

@@ -57,18 +57,21 @@ git pull && docker compose pull && docker compose up -d
 
 ### SMB share permissions
 
-The container reads the share as `PUID:PGID`. With a CIFS mount on the host, make sure the mount options give that
-user read access, for example in `/etc/fstab`:
+The container reads the share as `PUID:PGID` (default `1000:1000`). With a CIFS mount on the host, make sure the mount
+options give that user read access, e.g. `uid=1000,gid=1000,file_mode=0664,dir_mode=0775` (or `noperm`). Mount the
+share read-only (`ro`) on the host if it shouldn't be writable; the app never writes to it.
 
-```
-//nas/videos  /mnt/music-videos  cifs  credentials=/root/.smbcred,uid=1000,gid=1000,file_mode=0644,dir_mode=0755,ro,_netdev  0  0
-```
+**systemd automounts** (`.automount` units that mount on first access and unmount when idle) work as long as the
+bind mount uses `rslave` propagation, which `docker-compose.yml` already does. Without it, a share that is mounted or
+re-mounted after the container started stays invisible inside the container, and the library looks empty until the
+container restarts. Point `MEDIA_PATH` at the automount folder itself.
 
-If it can't, the container log shows `WARNING: user 1000:1000 cannot read /media`.
+If the share is not mounted, startup still succeeds. The container log shows `WARNING: /media is empty` (or `cannot
+read /media`), and the existing library is kept rather than wiped. The library rescans at startup, every 60 minutes
+(configurable) and when you press **Rescan now**, so new files show up at the next scan.
 
-The library rescans at startup, every 60 minutes (configurable), and when you press **Rescan now**. Network shares
-don't reliably report file changes, so new files appear at the next scan. If the share drops off and looks empty,
-the scan keeps the existing library instead of wiping it.
+Keep `DATA_PATH` on the VM's local disk. It holds a SQLite database, which needs local file locking and can be
+corrupted on an SMB share.
 
 ### Reverse proxy
 

@@ -143,6 +143,7 @@ function LibraryTab({ settings, mediaRoot, save }) {
           </dl>
         )}
         {st?.lastError && <p className="auth-error">Last scan failed: {st.lastError}</p>}
+        {!st?.lastError && st?.lastWarning && <p className="auth-error">{st.lastWarning}</p>}
         <label className="field inline">
           <span>Rescan automatically every</span>
           <input type="number" min="0" max="10080" value={interval} onChange={(e) => setInterval_(e.target.value)} style={{ width: '6em' }} />

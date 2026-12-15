@@ -15,7 +15,23 @@ services:
       # Number of reverse proxies in front of the app (for HTTPS detection / client IPs).
       - TRUST_PROXY=${TRUST_PROXY:-1}
     volumes:
-      # Your SMB share, as mounted on the Docker host. Read-only: the app never writes to it.
-      - ${MEDIA_PATH:?Set MEDIA_PATH in .env to the folder where the SMB share is mounted}:/media:ro
+      # The video share, as mounted on the Docker host. Read-only: the app never writes to it.
+      # rslave lets a share that is mounted (or re-mounted) on the host after the container
+      # started show up inside it. This is required for systemd automounts, which mount on
+      # first access and unmount again when idle.
+      # Note: read_only only covers what is mounted when the container starts. A share that
+      # arrives later through propagation keeps its own flags, so mount the share itself
+      # read-only on the host (e.g. the cifs "ro" option) if it must not be writable.
+      - type: bind
+        source: ${MEDIA_PATH:?Set MEDIA_PATH in .env to the host folder where the share is mounted}
+        target: /media
+        read_only: true
+        bind:
+          propagation: rslave
       # Database (users, settings, favorites) and the MKV conversion cache.
-      - ${DATA_PATH:-./data}:/data
+      # Keep this on the VM's local disk, not on a network share: SQLite needs local file locking.
+      - type: bind
+        source: ${DATA_PATH:-./data}
+        target: /data
+        bind:
+          create_host_path: true

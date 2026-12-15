@@ -17,12 +17,12 @@ It works on desktop and phones and can be installed as a PWA.
 ## Deploying
 
 The GitHub Actions workflow builds the image on every push to `main` and publishes it to
-`ghcr.io/<owner>/<repo>:latest`.
+`ghcr.io/duffduff99/vhs-jukebox:latest`.
 
 On the Docker VM:
 
 ```bash
-git clone https://github.com/<owner>/<repo>.git vhs-jukebox
+git clone https://github.com/duffduff99/vhs-jukebox.git vhs-jukebox
 cd vhs-jukebox
 cp .env.example .env      # then edit MEDIA_PATH, PUID/PGID, HOST_PORT
 docker compose pull
@@ -38,9 +38,9 @@ To update:
 git pull && docker compose pull && docker compose up -d
 ```
 
-> **Private repo?** GHCR packages are private by default. Either run
-> `docker login ghcr.io -u <github-user>` on the VM with a personal access token that has `read:packages`, or make
-> the package public under GitHub → your profile → Packages → *vhs-jukebox* → Package settings.
+> **If `docker compose pull` is denied:** new GHCR packages can start out private even when the repo is public.
+> Make the package public under GitHub → your profile → Packages → *vhs-jukebox* → Package settings, or run
+> `docker login ghcr.io -u <github-user>` on the VM with a personal access token that has `read:packages`.
 > To skip the registry entirely, edit `docker-compose.yml`: comment out `image:`, uncomment `build: .`, and run
 > `docker compose up -d --build`.
 
